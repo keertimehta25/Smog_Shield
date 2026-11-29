@@ -1,9 +1,12 @@
+/** Types for the impact engine. */
+
 import type { ForecastSummary } from '../forecast';
 import type { CommunityProfile, HouseholdProfile } from '../schemas';
 
 /** "published" means the number is taken from a named public standard; "assumption" means we chose it. */
 export type FactorKind = 'published' | 'assumption';
 
+/** One input to a calculation: its value, unit, kind (published or assumption) and source. */
 export interface Factor {
   id: string;
   label: string;
@@ -14,6 +17,7 @@ export interface Factor {
   source: string;
 }
 
+/** What an impact is measured in; `qualitative` impacts carry no number. */
 export type ImpactMetric = 'pm25_ug_per_day' | 'co2e_kg_per_month' | 'qualitative';
 
 /** One suggested change and what it does, with the arithmetic written out so it can be checked. */
@@ -34,6 +38,7 @@ export interface Impact {
   exclusiveGroup?: string;
 }
 
+/** Summed impacts that count towards the headline figures. */
 export interface Totals {
   pm25UgPerDay: number;
   co2eKgPerMonth: number;
@@ -46,14 +51,17 @@ interface BaseContext {
   forecast: ForecastSummary | null;
 }
 
+/** Inputs to a household strategy. */
 export interface HouseholdContext extends BaseContext {
   profile: HouseholdProfile;
 }
 
+/** Inputs to a community strategy. */
 export interface CommunityContext extends BaseContext {
   profile: CommunityProfile;
 }
 
+/** Inputs to any strategy. */
 export type Context = HouseholdContext | CommunityContext;
 
 /** Open/closed: a new kind of advice is a new entry in a registry; nothing else changes. */

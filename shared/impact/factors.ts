@@ -1,3 +1,5 @@
+/** Every factor behind the impact numbers, each labelled published or assumption, with its source. */
+
 import type { CommuteMode } from '../schemas';
 import type { Factor } from './types';
 

@@ -1,3 +1,5 @@
+/** Gemini advisor: REST client, model failover, schema validation and the number firewall. */
+
 import { PlanSchema, type Plan } from '../../shared/schemas';
 import type { AdviceContext, AiService } from './aiService';
 import { buildFacts } from './facts';
@@ -5,6 +7,7 @@ import { FatalAiError, withFailover } from './failover';
 import { allowedNumbers, assertNoInventedNumbers } from './numberFirewall';
 import { chatPrompt, planPrompt } from './prompt';
 
+/** The API key, per-call timeout and an optional fetch for tests. */
 export interface GeminiConfig {
   apiKey: string;
   /** Per-request timeout in milliseconds. */
@@ -60,6 +63,7 @@ export class GeminiClient {
   }
 }
 
+/** The models to try in order, a total time budget and a clock for tests. */
 export interface GeminiServiceOptions {
   /** Models to try in order. */
   models: readonly string[];

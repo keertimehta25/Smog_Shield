@@ -13,9 +13,11 @@
 ## 1. The request gate
 
 - Helmet security headers with an explicit Content-Security-Policy: `default-src 'self'`, `script-src 'self'`, `style-src 'self'`, `img-src 'self' data:`, `connect-src 'self'`, `object-src 'none'`, `frame-ancestors 'none'`, `base-uri 'self'`, `form-action 'self'`.
+- Strict-Transport-Security (two years, subdomains, preload), `Referrer-Policy: no-referrer`, and the Helmet defaults for `Cross-Origin-Opener-Policy`, `Cross-Origin-Resource-Policy` and `X-Content-Type-Options`; the CSP also sets `font-src 'self'`, `media-src 'none'` and `worker-src 'none'`.
 - `Permissions-Policy`: geolocation only for the page itself; camera, microphone, payment and USB off (`server/middleware/securityHeaders.ts`).
 - `Cache-Control: no-store` on every `/api` response, since answers describe one household.
-- `x-powered-by` removed; CORS allow-list from `CORS_ORIGINS`.
+- `x-powered-by` removed; CORS allow-list from `CORS_ORIGINS`, limited to GET and POST.
+- A POST that declares a content type other than JSON is refused with 415 before any parsing (`requireJson`).
 - Per-IP rate limit (30 requests a minute by default), correct behind a hosting proxy through `TRUST_PROXY` (production defaults to one proxy).
 
 ## 2. Validation
@@ -32,6 +34,8 @@
 - A rejected API key (401 or 403) stops the chain at once instead of retrying across models.
 - Errors returned to users never include model or provider text; details go to the server log only.
 
+- Slow-client protection: the server closes a request whose headers take more than 15 s or whose body takes more than 30 s, and drains in-flight requests on SIGTERM (`server/index.ts`).
+
 ## 4. Outbound calls
 
 - Open-Meteo replies are validated with Zod before use; redirects are refused; an 8-second timeout applies.
@@ -43,7 +47,11 @@ No cookies, no analytics, no database, no stored profiles. The device-location b
 
 ## 6. Supply chain and CI
 
-`npm audit` runs in CI (0 vulnerabilities at the time of writing), Dependabot updates npm packages and GitHub Actions weekly, a dependency-review check runs on pull requests, CodeQL scans on every push and weekly, and workflow permissions are read-only unless a job needs more. A `.well-known/security.txt` is served by the site.
+`npm audit` runs in CI (0 vulnerabilities at the time of writing), Dependabot updates npm packages and GitHub Actions weekly, a dependency-review check runs on pull requests, Gitleaks scans every push and pull request for committed secrets, CodeQL scans on every push and weekly, every third-party GitHub Action is pinned to a full commit SHA (Dependabot keeps them current), and workflow permissions are read-only unless a job needs more. A `.well-known/security.txt` is served by the site.
+
+### Known limits of dependency scanning
+
+`npm audit --omit=dev` (what is shipped) reports 0 vulnerabilities. A full `npm audit` also lists advisories in the test tooling chain (Vitest 2 and its Vite, esbuild and tinypool dependencies). They are development-only, are not installed by the production Docker image (`npm ci --omit=dev`) and never run on a visitor's request. Clearing them needs a major upgrade of Vitest and Vite, which is planned work rather than something to rush before a release.
 
 ## 7. Reporting
 

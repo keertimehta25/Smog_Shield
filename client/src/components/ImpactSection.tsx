@@ -1,3 +1,5 @@
+/** Direct impact of the suggested choices, with every number's working shown. */
+
 import type { Impact } from '../../../shared/impact/types';
 import type { PlanResponse } from '../../../shared/schemas';
 import { Section } from './fields';

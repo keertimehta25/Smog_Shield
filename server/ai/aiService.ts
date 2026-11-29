@@ -1,3 +1,5 @@
+/** The contract every advisor (Gemini, rule-based, cached) fulfils, and what it is given. */
+
 import type { ForecastSummary } from '../../shared/forecast';
 import type { Risk } from '../../shared/aqi';
 import type { Impact, Totals } from '../../shared/impact';

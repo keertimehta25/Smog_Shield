@@ -1,3 +1,5 @@
+/** Follow-up question box and the answer region. */
+
 import { useState, type FormEvent } from 'react';
 import { Section } from './fields';
 
@@ -7,6 +9,7 @@ interface ChatSectionProps {
   onError: (message: string) => void;
 }
 
+/** A question box; errors are reported to the page-level alert. */
 export function ChatSection({ ask, onError }: ChatSectionProps) {
   const [question, setQuestion] = useState('');
   const [answer, setAnswer] = useState('');

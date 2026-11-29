@@ -1,3 +1,4 @@
+/** A latitude and longitude, rounded to about 1 km. */
 export interface Coordinates {
   latitude: number;
   longitude: number;
@@ -12,6 +13,7 @@ const MESSAGES: Record<number, string> = {
   3: 'Finding your location took too long. Type your city or PIN code instead.',
 };
 
+/** Shown when the browser cannot share a location. */
 export const NO_GEOLOCATION = 'This browser cannot share its location. Type your city or PIN code instead.';
 
 /** Asks the browser for the device location, once, and rounds it before it is used. */

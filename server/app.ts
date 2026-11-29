@@ -1,21 +1,23 @@
+/** Express application: security headers, routes, fallback to the offline advisor and static hosting. */
+
 import compression from 'compression';
 import cors from 'cors';
-import express, { type NextFunction, type Request, type Response } from 'express';
+import express from 'express';
 import helmet from 'helmet';
-import { existsSync } from 'node:fs';
-import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { categorizeAqi, riskFor } from '../shared/aqi';
-import { summarizeForecast } from '../shared/forecast';
-import { computeImpacts, totalImpacts } from '../shared/impact';
+import { categorizeAqi } from '../shared/aqi';
 import { ChatRequestSchema, ProfileSchema, type PlanResponse, type Profile } from '../shared/schemas';
 import type { AdviceContext, AiService } from './ai/aiService';
 import { RuleBasedService } from './ai/ruleBasedService';
+import { buildContext } from './context';
 import type { AirQualityProvider } from './data/airQuality';
+import { handleError, reason } from './middleware/errors';
+import { serveClient } from './staticHosting';
 import { createRateLimiter } from './middleware/rateLimit';
-import { noStore, permissionsPolicy } from './middleware/securityHeaders';
+import { noStore, permissionsPolicy, requireJson } from './middleware/securityHeaders';
 import { validateBody } from './middleware/validate';
 
+/** Everything the app needs from outside: advisor, air provider and hosting settings. */
 export interface AppDeps {
   ai: AiService;
   air: AirQualityProvider;
@@ -33,16 +35,7 @@ export interface AppDeps {
 
 const FALLBACK = new RuleBasedService();
 
-const reason = (err: unknown) => (err instanceof Error ? err.message : err);
-
-/** Reads the air for the profile's place and runs the impact engine: everything an advisor needs. */
-async function buildContext(profile: Profile, deps: AppDeps): Promise<AdviceContext> {
-  const air = await deps.air.get({ city: profile.city, latitude: profile.latitude, longitude: profile.longitude }, profile.aqiOverride);
-  const forecast = summarizeForecast(air.forecast ?? []);
-  const impacts = computeImpacts(profile, air, forecast);
-  return { profile, air, forecast, impacts, totals: totalImpacts(impacts), risk: riskFor(air.usAqi, profile) };
-}
-
+/** Builds the Express app. Dependencies are passed in, so tests can supply fakes. */
 export function createApp(deps: AppDeps) {
   const app = express();
   app.disable('x-powered-by');
@@ -60,16 +53,22 @@ export function createApp(deps: AppDeps) {
           frameAncestors: ["'none'"],
           baseUri: ["'self'"],
           formAction: ["'self'"],
+          fontSrc: ["'self'"],
+          mediaSrc: ["'none'"],
+          workerSrc: ["'none'"],
         },
       },
+      referrerPolicy: { policy: 'no-referrer' },
+      strictTransportSecurity: { maxAge: 63_072_000, includeSubDomains: true, preload: true },
     }),
   );
   app.use(compression());
   app.use(permissionsPolicy);
-  app.use(cors({ origin: deps.corsOrigins }));
+  app.use(cors({ origin: deps.corsOrigins, methods: ['GET', 'POST'], maxAge: 600 }));
   app.use(express.json({ limit: '10kb' }));
 
   app.use('/api', noStore);
+  app.use('/api', requireJson);
 
   app.get('/api/health', (_req, res) => {
     res.json({ ok: true, advisor: deps.ai.name });
@@ -82,7 +81,7 @@ export function createApp(deps: AppDeps) {
       const profile = req.body as Profile;
       let ctx: AdviceContext;
       try {
-        ctx = await buildContext(profile, deps);
+        ctx = await buildContext(profile, deps.air);
       } catch (err) {
         res.status(502).json({
           error: `Could not get air quality for "${profile.city}". Check the place name, or enter today's AQI manually.`,
@@ -123,7 +122,7 @@ export function createApp(deps: AppDeps) {
       const { message, profile } = req.body as { message: string; profile: Profile };
       let ctx: AdviceContext;
       try {
-        ctx = await buildContext(profile, deps);
+        ctx = await buildContext(profile, deps.air);
       } catch {
         res.status(502).json({ error: "Could not get air quality. Enter today's AQI manually and try again." });
         return;
@@ -143,31 +142,13 @@ export function createApp(deps: AppDeps) {
     }
   });
 
-  const staticDir = deps.staticDir ?? fileURLToPath(new URL('../dist/client', import.meta.url));
-  if (existsSync(staticDir)) {
-    // Hashed build files never change, so browsers may keep them for a year; the page itself is always re-checked.
-    app.use('/assets', express.static(join(staticDir, 'assets'), { maxAge: '1y', immutable: true, index: false }));
-    app.use(express.static(staticDir, { dotfiles: 'allow', setHeaders: (res) => res.setHeader('Cache-Control', 'no-cache') }));
-    app.get(/^(?!\/api).*/, (_req, res) => res.setHeader('Cache-Control', 'no-cache').sendFile('index.html', { root: staticDir }));
-  }
+  serveClient(app, deps.staticDir ?? fileURLToPath(new URL('../dist/client', import.meta.url)));
 
   app.use('/api', (_req, res) => {
     res.status(404).json({ error: 'Not found' });
   });
 
-  app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
-    const status = (err as { status?: number } | null)?.status;
-    if (err instanceof SyntaxError) {
-      res.status(400).json({ error: 'Malformed JSON body' });
-      return;
-    }
-    if (status === 413) {
-      res.status(413).json({ error: 'Request body too large' });
-      return;
-    }
-    console.error('[server] unhandled error:', reason(err));
-    res.status(500).json({ error: 'Something went wrong. Please try again.' });
-  });
+  app.use(handleError);
 
   return app;
 }

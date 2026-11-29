@@ -1,3 +1,5 @@
+/** Offline advisor used when no key is set or the AI fails. */
+
 import type { Plan } from '../../shared/schemas';
 import type { AdviceContext, AiService } from './aiService';
 import { ruleBasedChat } from './rules/chat';

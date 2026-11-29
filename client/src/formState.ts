@@ -1,8 +1,11 @@
+/** Form state, defaults, and conversion of the form into a validated profile. */
+
 import type { ZodIssue } from 'zod';
 import { ProfileSchema, type Profile } from '../../shared/schemas';
 import { FIELD_LABELS } from './labels';
 import type { Coordinates } from './location';
 
+/** Who the plan is for. */
 export type Audience = 'household' | 'community';
 
 /** Everything the form holds. Selects are plain strings until the schema checks them on submit. */
@@ -28,6 +31,7 @@ export interface FormState {
   hasCleanAirRoom: boolean;
 }
 
+/** A sensible starting form (a Delhi household). */
 export const DEFAULT_FORM: FormState = {
   audience: 'household',
   city: 'Delhi',
@@ -58,7 +62,18 @@ export function describeIssues(issues: ZodIssue[]): string {
     .join('. ');
 }
 
-export type ProfileResult = { ok: true; profile: Profile } | { ok: false; error: string };
+/** One message per form field, keyed by the field's id, so each can be shown next to its input. */
+export type FieldErrors = Record<string, string>;
+
+/** A valid profile, or a message explaining what to fix, with one message per field. */
+export type ProfileResult = { ok: true; profile: Profile } | { ok: false; error: string; fields: FieldErrors };
+
+/** The first problem found for each field. */
+export function fieldErrors(issues: ZodIssue[]): FieldErrors {
+  const errors: FieldErrors = {};
+  for (const issue of issues) errors[String(issue.path[0])] ??= issue.message;
+  return errors;
+}
 
 /** Turns the form into a request, using the same schema the server enforces. */
 export function toProfile(form: FormState): ProfileResult {
@@ -92,5 +107,6 @@ export function toProfile(form: FormState): ProfileResult {
           hasCleanAirRoom: form.hasCleanAirRoom,
         };
   const parsed = ProfileSchema.safeParse(candidate);
-  return parsed.success ? { ok: true, profile: parsed.data } : { ok: false, error: describeIssues(parsed.error.issues) };
+  if (parsed.success) return { ok: true, profile: parsed.data };
+  return { ok: false, error: describeIssues(parsed.error.issues), fields: fieldErrors(parsed.error.issues) };
 }

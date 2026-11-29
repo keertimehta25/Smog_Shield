@@ -29,6 +29,7 @@ export function findInventedNumbers(text: string, allowed: number[]): string[] {
   return invented;
 }
 
+/** Thrown when a model states a figure that is not in the verified facts. */
 export class InventedNumberError extends Error {
   constructor(readonly claims: string[]) {
     super(`The model quoted figures that were not in the data: ${claims.join(', ')}`);

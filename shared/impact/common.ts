@@ -1,3 +1,5 @@
+/** Calculations shared by household and community strategies. */
+
 import { FACTORS } from './factors';
 import { round1 } from './dose';
 import type { Context, Factor, Impact } from './types';
@@ -5,6 +7,7 @@ import type { Context, Factor, Impact } from './types';
 /** The published conversion is listed as a factor only when PM2.5 had to be estimated from the AQI. */
 export const pm25Factors = (ctx: Context): Factor[] => (ctx.pm25Source === 'converted' ? [FACTORS.epaBreakpoints] : []);
 
+/** How much fine-particle intake is saved by moving outdoor time to the cleanest hour. */
 export interface OutdoorShift {
   /** Mean PM2.5 over the next 24 hours, µg/m³. */
   average: number;
@@ -24,6 +27,7 @@ export function outdoorShift(ctx: Context): OutdoorShift | null {
   return { average: forecast.averagePm25, cleanest: forecast.cleanest.pm25, perPersonUg };
 }
 
+/** The factors behind {@link outdoorShift}, shown in the "Show the maths" view. */
 export const shiftFactors: Factor[] = [FACTORS.walkBreathing, FACTORS.outdoorHours];
 
 /** An impact we explain in words but do not put a number on, because no defensible figure exists. */

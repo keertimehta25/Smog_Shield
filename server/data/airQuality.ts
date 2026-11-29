@@ -1,3 +1,5 @@
+/** Open-Meteo air-quality and geocoding provider with validated responses. */
+
 import { z } from 'zod';
 import { nextHours } from '../../shared/forecast';
 import type { AirQuality } from '../../shared/schemas';

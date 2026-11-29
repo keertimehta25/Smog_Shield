@@ -1,3 +1,5 @@
+/** Impact strategies for a household. */
+
 import { hourLabel } from '../forecast';
 import type { CommuteMode } from '../schemas';
 import { fmt, inhaledUg, monthlyKg, round1 } from './dose';

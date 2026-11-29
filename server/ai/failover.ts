@@ -6,6 +6,7 @@ export class FatalAiError extends Error {
   }
 }
 
+/** The total time allowed across all models, and a clock for tests. */
 export interface FailoverOptions {
   /** After this many milliseconds no further model is tried (the first model is always tried). */
   budgetMs: number;

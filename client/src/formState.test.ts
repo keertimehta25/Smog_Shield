@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_FORM, describeIssues, toProfile } from './formState';
+import { DEFAULT_FORM, describeIssues, fieldErrors, toProfile } from './formState';
 
 describe('toProfile', () => {
   it('turns the default household form into a valid profile', () => {
@@ -23,5 +23,18 @@ describe('toProfile', () => {
 
   it('falls back to the raw path for fields without a label', () => {
     expect(describeIssues([{ code: 'custom', path: ['mystery'], message: 'bad' }])).toBe('mystery: bad');
+  });
+});
+
+describe('fieldErrors', () => {
+  it('gives one message per field, keeping the first problem, and returns them from toProfile', () => {
+    const issues = [
+      { code: 'custom', path: ['adults'], message: 'first' },
+      { code: 'custom', path: ['adults'], message: 'second' },
+      { code: 'custom', path: ['city'], message: 'city bad' },
+    ] as Parameters<typeof fieldErrors>[0];
+    expect(fieldErrors(issues)).toEqual({ adults: 'first', city: 'city bad' });
+    const result = toProfile({ ...DEFAULT_FORM, adults: 0, city: '' });
+    expect(!result.ok && Object.keys(result.fields)).toEqual(expect.arrayContaining(['adults', 'city']));
   });
 });

@@ -1,3 +1,5 @@
+/** Keyword-based answers for the offline chat. */
+
 import { categorizeAqi } from '../../../shared/aqi';
 import type { AdviceContext } from '../aiService';
 import { timingAdvice } from './shared';

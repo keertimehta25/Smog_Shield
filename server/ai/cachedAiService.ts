@@ -1,7 +1,10 @@
+/** Reuses identical plans so repeat requests skip the model call. */
+
 import { createHash } from 'node:crypto';
 import type { Plan } from '../../shared/schemas';
 import type { AdviceContext, AiService } from './aiService';
 
+/** Settings for {@link CachedAiService}. */
 export interface AiCacheOptions {
   /** How long a plan is reused, in milliseconds. */
   ttlMs?: number;

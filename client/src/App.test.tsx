@@ -238,3 +238,57 @@ describe('follow-up chat', () => {
     expect(api.askQuestion).not.toHaveBeenCalled();
   });
 });
+
+describe('page title and status', () => {
+  it('names the place in the tab title once a plan is shown, and marks the results busy while loading', async () => {
+    const user = userEvent.setup();
+    vi.mocked(api.fetchPlan).mockImplementation(() => new Promise(() => {}));
+    const { container, unmount } = render(<App />);
+    expect(document.title).toBe('Smog Shield: Smog Helper');
+    await user.click(screen.getByRole('button', { name: 'Get my smog plan' }));
+    expect(container.querySelector('.results')!.getAttribute('aria-busy')).toBe('true');
+    unmount();
+
+    vi.mocked(api.fetchPlan).mockResolvedValue(await planResponse());
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: 'Get my smog plan' }));
+    await screen.findByRole('heading', { name: /Air today in Delhi/ });
+    expect(document.title).toBe('Air today in Delhi: Smog Shield');
+  });
+
+  it('has a footer landmark with the medical disclaimer, and no accessibility violations', async () => {
+    render(<App />);
+    expect(screen.getByRole('contentinfo').textContent).toContain('not medical advice');
+    expect(await audit()).toEqual([]);
+  });
+});
+
+describe('field-level errors', () => {
+  it('flags the invalid field, links its message to it, and clears the flag once it is edited', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const adults = screen.getByLabelText('Adults');
+    await user.clear(adults);
+    await user.type(adults, '0');
+    await user.click(screen.getByRole('button', { name: 'Get my smog plan' }));
+    expect(adults.getAttribute('aria-invalid')).toBe('true');
+    const messageId = adults.getAttribute('aria-describedby')!;
+    expect(document.getElementById(messageId)!.textContent!.length).toBeGreaterThan(0);
+    expect(screen.getByLabelText('Children').getAttribute('aria-invalid')).toBeNull();
+    expect(await audit()).toEqual([]);
+
+    await user.type(adults, '2');
+    expect(adults.getAttribute('aria-invalid')).toBeNull();
+  });
+
+  it('keeps a hint and an error linked together on the same field', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByLabelText(/community group/));
+    const members = screen.getByLabelText('Number of people');
+    await user.clear(members);
+    await user.type(members, '1');
+    await user.click(screen.getByRole('button', { name: 'Get my smog plan' }));
+    expect(members.getAttribute('aria-describedby')).toMatch(/members-hint members-error/);
+  });
+});

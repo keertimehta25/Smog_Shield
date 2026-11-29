@@ -1,8 +1,11 @@
+/** Offline plan for a household. */
+
 import { categorizeAqi } from '../../../shared/aqi';
 import type { HouseholdProfile, Plan } from '../../../shared/schemas';
 import type { AdviceContext } from '../aiService';
 import { airSentence, impactExplanations, timingAdvice } from './shared';
 
+/** Builds the offline plan for a household. */
 export function householdPlan(ctx: AdviceContext, profile: HouseholdProfile): Plan {
   const { risk } = ctx;
   const category = categorizeAqi(ctx.air.usAqi);

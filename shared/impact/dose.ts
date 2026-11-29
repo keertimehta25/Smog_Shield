@@ -1,6 +1,9 @@
+/** Arithmetic helpers: rounding, inhaled dose and monthly emissions. */
+
 import type { CommuteMode } from '../schemas';
 import { EMISSION, FACTORS } from './factors';
 
+/** Rounds to one decimal place. */
 export const round1 = (n: number): number => Math.round(n * 10) / 10;
 
 /** Formats a number for a formula: at most one decimal, no trailing zero. */

@@ -18,6 +18,7 @@ export default defineConfig({
         'server/ai/aiService.ts',
         'shared/impact/types.ts',
         'client/src/main.tsx',
+        'client/src/components/formProps.ts',
       ],
       reporter: ['text', 'text-summary'],
       thresholds: { lines: 100, functions: 100, statements: 100, branches: 100 },

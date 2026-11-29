@@ -57,6 +57,26 @@ describe('static client hosting', () => {
   });
 });
 
+describe('request hardening', () => {
+  const app = createApp({ ai: new RuleBasedService(), air, corsOrigins: ['http://localhost:5173'] });
+
+  it('refuses a body that is not JSON with 415, but still reports an empty body as invalid input', async () => {
+    const wrongType = await request(app).post('/api/plan').set('Content-Type', 'text/plain').send('city=Delhi');
+    expect(wrongType.status).toBe(415);
+    expect(wrongType.body.error).toContain('application/json');
+    expect((await request(app).post('/api/plan')).status).toBe(400);
+  });
+
+  it('only allows GET and POST across origins', async () => {
+    const preflight = await request(app)
+      .options('/api/plan')
+      .set('Origin', 'http://localhost:5173')
+      .set('Access-Control-Request-Method', 'POST');
+    expect(preflight.headers['access-control-allow-methods']).toBe('GET,POST');
+    expect(preflight.headers['access-control-max-age']).toBe('600');
+  });
+});
+
 describe('non-Error failures are handled safely', () => {
   it('returns 502 and names the failure, or "Unknown error" when there is none (plan)', async () => {
     const withText: AirQualityProvider = { get: () => Promise.reject('string failure') };

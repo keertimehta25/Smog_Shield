@@ -1,5 +1,8 @@
+/** Today's air quality: AQI, level, health note and the exposure-risk meter. */
+
 import type { PlanResponse } from '../../../shared/schemas';
 
+/** Shows today's AQI, its level, the health note and the risk meter. */
 export function AirCard({ result }: { result: PlanResponse }) {
   const { air, category, risk, plan } = result;
   const who = result.audience === 'household' ? 'Household' : 'Group';

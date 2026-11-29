@@ -1,3 +1,5 @@
+/** Reads and validates environment variables and builds the dependencies the app needs. */
+
 import { GeminiClient, GeminiService } from './ai/geminiService';
 import type { AiService } from './ai/aiService';
 import { RuleBasedService } from './ai/ruleBasedService';
@@ -6,6 +8,7 @@ import { OpenMeteoProvider } from './data/airQuality';
 import { CachedAiService } from './ai/cachedAiService';
 import { CachedAirQualityProvider } from './data/cachedAirQuality';
 
+/** Port used when `PORT` is not set. */
 export const DEFAULT_PORT = 8787;
 /** Tried in order. A retired or overloaded model must not take the AI feature down. */
 export const DEFAULT_MODELS = ['gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-flash-latest', 'gemini-2.5-flash', 'gemini-2.5-flash-lite'];
@@ -14,6 +17,7 @@ export const DEFAULT_TIMEOUT_MS = 20_000;
 /** Across all model attempts for one request. */
 export const DEFAULT_BUDGET_MS = 45_000;
 
+/** The port and dependencies produced by {@link loadConfig}. */
 export interface ServerConfig {
   port: number;
   deps: AppDeps;
@@ -26,6 +30,7 @@ const splitList = (value: string): string[] =>
     .map((s) => s.trim())
     .filter(Boolean);
 
+/** Splits a comma-separated list of allowed origins; defaults to the local dev site. */
 export const parseOrigins = (value: string | undefined): string[] => splitList(value ?? 'http://localhost:5173');
 
 const positiveNumber = (raw: string | undefined, fallback: number): number => {

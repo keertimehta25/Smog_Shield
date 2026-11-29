@@ -1,3 +1,5 @@
+/** Prompt wording for plans and chat, with guardrails that treat user text as data. */
+
 import type { AdviceContext } from './aiService';
 import { buildFacts } from './facts';
 
@@ -10,6 +12,7 @@ export const GUARDRAILS = [
   'Use next24Hours to say when to go out and when to stay in. Do not give medical diagnoses; suggest seeing a doctor for symptoms.',
 ].join(' ');
 
+/** Builds the prompt that asks for a plan, from verified facts only. */
 export function planPrompt(ctx: AdviceContext): string {
   const audience =
     ctx.profile.audience === 'household' ? 'a family household' : 'a community group (housing society, school or neighbourhood)';
@@ -23,6 +26,7 @@ export function planPrompt(ctx: AdviceContext): string {
   ].join('\n');
 }
 
+/** Builds the prompt for a follow-up question; the question is passed as untrusted data. */
 export function chatPrompt(ctx: AdviceContext, message: string): string {
   return [
     GUARDRAILS,

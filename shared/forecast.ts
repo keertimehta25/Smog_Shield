@@ -1,7 +1,11 @@
+/** Reduces an hourly forecast to its cleanest and worst hour. */
+
 import type { HourPoint } from './schemas';
 
+/** Re-exported so forecast callers need one import. */
 export type { HourPoint };
 
+/** The hours of the next day, with the cleanest and worst hour picked out. */
 export interface ForecastSummary {
   /** The next 24 hours, oldest first. */
   hours: HourPoint[];

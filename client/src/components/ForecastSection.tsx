@@ -1,3 +1,5 @@
+/** Best time to go out: cleanest and worst hour, with the full 24-hour table. */
+
 import { categorizeAqi } from '../../../shared/aqi';
 import { hourLabel } from '../../../shared/forecast';
 import type { HourPoint, PlanResponse } from '../../../shared/schemas';

@@ -1,3 +1,5 @@
+/** Wording helpers shared by the offline household and community plans. */
+
 import { categorizeAqi } from '../../../shared/aqi';
 import { hourLabel } from '../../../shared/forecast';
 import { fmt } from '../../../shared/impact/dose';

@@ -6,7 +6,7 @@
 
 ```text
  Test Files  19 passed (19)
-      Tests  291 passed (291)
+      Tests  298 passed (298)
 
 Statements   : 100%
 Branches     : 100%
@@ -24,8 +24,8 @@ Thresholds are set to 100 for all four measures in `vitest.config.ts`, so a drop
 | Architecture   | `shared/layers.test.ts`                                     | 4     | `shared` imports nothing from `server` or `client`; `server` and `client` never import each other                                                                                                    |
 | Data providers | `server/data/*`                                             | 19    | Open-Meteo parsing and geocoding, missing values, upstream errors, coordinate rounding, cache hit, expiry, eviction, manual AQI bypass                                                               |
 | AI             | `server/ai/*`                                               | 68    | Gemini request shape (key in a header), model failover, time budget, fatal key errors, schema validation, number firewall, prompt content, plan caching, offline advisor for both audiences and chat |
-| HTTP API       | `server/api.test.ts`, `app.extra.test.ts`, `config.test.ts` | 58    | Validation, 400 / 404 / 413 / 429 / 502 / 500, fallback, headers, CORS, rate limit behind a proxy, static hosting, caching headers, gzip, configuration parsing                                      |
-| Interface      | `client/src/*.test.*`                                       | 24    | Both audiences, every field, validation messages, device location success and failure, chat, aborted requests, axe audits                                                                            |
+| HTTP API       | `server/api.test.ts`, `app.extra.test.ts`, `config.test.ts` | 60    | Validation, 400 / 404 / 413 / 429 / 502 / 500, fallback, headers, CORS, rate limit behind a proxy, static hosting, caching headers, gzip, configuration parsing                                      |
+| Interface      | `client/src/*.test.*`                                       | 29    | Both audiences, every field, validation messages, device location success and failure, chat, aborted requests, axe audits                                                                            |
 | Browser        | `e2e/`                                                      | 4     | Real Chromium: both flows, keyboard-only use, security headers, axe, no console errors                                                                                                               |
 
 ## How tests stay trustworthy

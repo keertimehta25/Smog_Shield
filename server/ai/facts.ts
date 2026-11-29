@@ -1,3 +1,5 @@
+/** The verified facts an advisor may quote: the only source of numbers for the AI. */
+
 import { categorizeAqi } from '../../shared/aqi';
 import { hourLabel } from '../../shared/forecast';
 import type { AdviceContext } from './aiService';

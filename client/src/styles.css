@@ -311,3 +311,60 @@ code {
 .badge.assumption {
   border-style: dashed;
 }
+
+.site-footer {
+  max-width: 60rem;
+  margin: 2rem auto 0;
+  padding: 1rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+/* Windows high-contrast and forced-colour modes: keep every control and meter visible. */
+@media (forced-colors: active) {
+  button,
+  .badge,
+  details,
+  progress {
+    border: 2px solid ButtonText;
+  }
+  :focus-visible {
+    outline: 3px solid Highlight;
+  }
+}
+
+/* People who ask for more contrast get solid borders and underlined links. */
+@media (prefers-contrast: more) {
+  .card,
+  details,
+  input,
+  select {
+    border: 2px solid var(--text);
+  }
+  a {
+    text-decoration: underline;
+  }
+}
+
+/* Printing a plan: show every detail panel's content and hide controls. */
+@media print {
+  .skip,
+  button,
+  .ask {
+    display: none;
+  }
+  details > * {
+    display: block;
+  }
+}
+
+.field-error {
+  color: var(--error);
+  font-weight: 600;
+  margin: 0.25rem 0 0;
+}
+input[aria-invalid='true'],
+select[aria-invalid='true'] {
+  border-color: var(--error);
+  border-width: 2px;
+}

@@ -1,6 +1,9 @@
+/** Routines, indoor air hacks and sustainable alternatives. */
+
 import type { Plan } from '../../../shared/schemas';
 import { Section } from './fields';
 
+/** Routines, indoor hacks and sustainable alternatives from the plan. */
 export function PlanSections({ plan }: { plan: Plan }) {
   return (
     <>

@@ -1,3 +1,5 @@
+/** Offline plan for housing societies, schools and neighbourhoods. */
+
 import { categorizeAqi } from '../../../shared/aqi';
 import type { CommunityProfile, GroupType, Plan } from '../../../shared/schemas';
 import type { AdviceContext } from '../aiService';
@@ -9,6 +11,7 @@ const GROUP_NOUN: Record<GroupType, string> = {
   neighbourhood: 'neighbourhood group',
 };
 
+/** Builds the offline plan for a community group. */
 export function communityPlan(ctx: AdviceContext, profile: CommunityProfile): Plan {
   const { risk } = ctx;
   const category = categorizeAqi(ctx.air.usAqi);

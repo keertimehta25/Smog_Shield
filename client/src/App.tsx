@@ -1,15 +1,21 @@
+/** Page shell: owns the form, request and result state, and wires the sections together. */
+
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import type { PlanResponse } from '../../shared/schemas';
 import { askQuestion, fetchPlan } from './api';
 import { Results } from './components/Results';
 import { ProfileForm } from './components/ProfileForm';
-import { DEFAULT_FORM, toProfile, type FormState } from './formState';
+import { DEFAULT_FORM, toProfile, type FieldErrors, type FormState } from './formState';
 import { getDeviceLocation } from './location';
 
+const DEFAULT_TITLE = 'Smog Shield: Smog Helper';
+
+/** The whole page. Keeps form, loading, error and result state in one place. */
 export function App() {
   const [form, setForm] = useState<FormState>(DEFAULT_FORM);
   const [result, setResult] = useState<PlanResponse | null>(null);
   const [error, setError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [loading, setLoading] = useState(false);
   const [locating, setLocating] = useState(false);
   const [locationNote, setLocationNote] = useState('');
@@ -20,8 +26,16 @@ export function App() {
   useEffect(() => {
     if (result) resultsRef.current?.focus();
   }, [result]);
+  // The tab title names the place, so screen-reader users and people with many tabs open can tell which result this is.
+  useEffect(() => {
+    document.title = result ? `Air today in ${result.air.city}: Smog Shield` : DEFAULT_TITLE;
+  }, [result]);
 
-  const update = (patch: Partial<FormState>) => setForm((current) => ({ ...current, ...patch }));
+  const update = (patch: Partial<FormState>) => {
+    setForm((current) => ({ ...current, ...patch }));
+    // Editing a field clears its own message, so a fixed field stops being flagged.
+    setFieldErrors((current) => Object.fromEntries(Object.entries(current).filter(([id]) => !(id in patch))));
+  };
 
   async function onLocate() {
     setLocating(true);
@@ -40,6 +54,7 @@ export function App() {
     event.preventDefault();
     setError('');
     const parsed = toProfile(form);
+    setFieldErrors(parsed.ok ? {} : parsed.fields);
     if (!parsed.ok) {
       setError(parsed.error);
       return;
@@ -59,6 +74,7 @@ export function App() {
   async function ask(question: string): Promise<string | null> {
     setError('');
     const parsed = toProfile(form);
+    setFieldErrors(parsed.ok ? {} : parsed.fields);
     if (!parsed.ok) {
       setError(parsed.error);
       return null;
@@ -79,9 +95,10 @@ export function App() {
         </p>
       </header>
 
-      <main id="main">
+      <main id="main" tabIndex={-1}>
         <ProfileForm
           form={form}
+          errors={fieldErrors}
           onChange={update}
           onSubmit={onSubmit}
           onLocate={onLocate}
@@ -94,10 +111,17 @@ export function App() {
           {error && <p className="error">{error}</p>}
         </div>
 
-        <div aria-live="polite" ref={resultsRef} tabIndex={-1} className="results">
+        <div aria-live="polite" aria-busy={loading} ref={resultsRef} tabIndex={-1} className="results">
           {result && <Results result={result} ask={ask} onError={setError} />}
         </div>
       </main>
+
+      <footer className="site-footer">
+        <p>
+          Smog Shield gives general guidance, not medical advice. Air data: Open-Meteo. Advice: Google Gemini, with a built-in offline
+          fallback. Nothing about your household is stored.
+        </p>
+      </footer>
     </>
   );
 }

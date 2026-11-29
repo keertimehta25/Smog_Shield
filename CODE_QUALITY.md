@@ -38,6 +38,13 @@ From `eslint.config.js`, zero errors allowed in CI:
 
 `npm run format:check` fails on any file that is not formatted by Prettier, so style is not a review topic.
 
+## Documentation in the code
+
+- Every exported function, class, type and constant (147 of 147) has a TSDoc comment, and every source file (52 of 52) begins with a one-line description of its job. `jsdoc/require-jsdoc` in `eslint.config.js` fails the build if a new export has no comment.
+- Decisions and their trade-offs are recorded in `docs/DECISIONS.md` (11 records). Contribution rules are in `CONTRIBUTING.md`.
+- The largest source file is 195 lines. Entry points are thin: `server/app.ts` wires routes, and `context.ts`, `staticHosting.ts` and `middleware/errors.ts` each do one job. The profile form is split into `ModeToggle`, `LocationFields`, `HouseholdFields` and `CommunityFields`.
+- `.nvmrc` and `engines` state the supported Node version.
+
 ## One source of truth
 
 - `shared/schemas.ts`: every profile, plan and response shape is a Zod schema; TypeScript types are inferred from it, and both the browser form and the server use the same schema.

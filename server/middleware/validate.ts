@@ -1,3 +1,5 @@
+/** Request-body validation against a Zod schema. */
+
 import type { NextFunction, Request, Response } from 'express';
 import type { ZodTypeAny, z } from 'zod';
 

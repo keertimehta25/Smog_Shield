@@ -69,7 +69,7 @@ Errors are JSON: `400` invalid input, `413` too large, `429` rate limited, `502`
 
 ## Documentation
 
-[Problem alignment](PROBLEM_ALIGNMENT.md) · [Security](SECURITY.md) · [Accessibility](ACCESSIBILITY.md) · [Testing](TESTING.md) · [Efficiency](EFFICIENCY.md) · [Code quality](CODE_QUALITY.md) · [Deploy](DEPLOY.md)
+[Problem alignment](PROBLEM_ALIGNMENT.md) · [Security](SECURITY.md) · [Accessibility](ACCESSIBILITY.md) · [Testing](TESTING.md) · [Efficiency](EFFICIENCY.md) · [Code quality](CODE_QUALITY.md) · [Decisions](docs/DECISIONS.md) · [Contributing](CONTRIBUTING.md) · [Deploy](DEPLOY.md)
 
 ## Layout
 

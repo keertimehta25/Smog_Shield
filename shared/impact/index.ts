@@ -1,3 +1,5 @@
+/** Impact engine entry points: compute every applicable impact and total them. */
+
 import { aqiToPm25 } from '../aqi';
 import type { ForecastSummary } from '../forecast';
 import type { AirQuality, Profile } from '../schemas';
@@ -7,6 +9,7 @@ import type { Context, Impact, Strategy, Totals } from './types';
 
 export { commuteCo2KgPerMonth, savingsByShifting } from './dose';
 export { EMISSION, FACTORS } from './factors';
+/** Impact types, re-exported for callers of the engine. */
 export type { Factor, Impact, Totals } from './types';
 
 const round1 = (n: number) => Math.round(n * 10) / 10;

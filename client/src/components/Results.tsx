@@ -1,3 +1,5 @@
+/** Composes every result section for one plan response. */
+
 import type { PlanResponse } from '../../../shared/schemas';
 import { AirCard } from './AirCard';
 import { ChatSection } from './ChatSection';
@@ -11,6 +13,7 @@ interface ResultsProps {
   onError: (message: string) => void;
 }
 
+/** All result sections for one plan response, plus the medical disclaimer. */
 export function Results({ result, ask, onError }: ResultsProps) {
   return (
     <>

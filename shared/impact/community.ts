@@ -1,3 +1,5 @@
+/** Impact strategies for housing societies, schools and neighbourhoods. */
+
 import { hourLabel } from '../forecast';
 import { fmt, inhaledUg, monthlyKg, round1 } from './dose';
 import { outdoorShift, pm25Factors, qualitative, shiftFactors } from './common';

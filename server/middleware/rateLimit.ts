@@ -1,3 +1,5 @@
+/** Per-IP rate limiter for the API. */
+
 import rateLimit from 'express-rate-limit';
 
 /** Per-IP limiter: AI calls cost money, so cap them to protect the key and the budget. */

@@ -1,5 +1,8 @@
+/** US AQI categories, PM2.5 conversion and exposure-risk scoring. */
+
 import type { Profile } from './schemas';
 
+/** A US AQI band: its level (0 to 5), plain-language label and health meaning. */
 export interface AqiCategory {
   label: string;
   /** 0 (good) to 5 (hazardous) */
@@ -78,6 +81,7 @@ export function aqiToPm25(aqi: number): number {
   return Math.round((pmLow + share * (pmHigh - pmLow)) * 10) / 10;
 }
 
+/** Exposure risk for a household or group: a 0 to 100 score and a label. */
 export interface Risk {
   score: number;
   label: 'Low' | 'Moderate' | 'High' | 'Severe';

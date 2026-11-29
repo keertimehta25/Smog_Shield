@@ -14,24 +14,25 @@ Target: WCAG 2.1 level AA. This page says what is tested, how, and where the evi
 
 ## Success criteria and evidence
 
-| Criterion                                           | How it is met                                                                                                                                             |
-| --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1.1.1 Non-text content                              | The page has no images; the risk meter and tables are text-equivalent                                                                                     |
-| 1.3.1 Info and relationships                        | Landmarks (`header`, `main`, labelled `section`s), one `h1`, ordered headings, `fieldset` and `legend` for grouped inputs, table `caption` and `th scope` |
-| 1.3.5 Identify input purpose                        | The city field uses `autocomplete="address-level2"`                                                                                                       |
-| 1.4.1 Use of colour                                 | AQI level, risk level and factor kinds (Published figure or Assumption) are always written as text                                                        |
-| 1.4.3 Contrast (minimum)                            | Measured below; all text pairs are at least 6.85:1                                                                                                        |
-| 1.4.11 Non-text contrast                            | Level indicators and focus colour measured at 4.77:1 or higher                                                                                            |
-| 1.4.4 and 1.4.10 Resize and reflow                  | Relative units and a single-column layout that works at phone width                                                                                       |
-| 2.1.1 Keyboard                                      | Every control is a native element; the 24-hour table and the workings are native `<details>`                                                              |
-| 2.4.1 Bypass blocks                                 | "Skip to main content" link                                                                                                                               |
-| 2.4.3 Focus order and 2.4.7 Focus visible           | Natural DOM order; a 3:1 focus ring; focus moves to the results region after submit                                                                       |
-| 2.5.5 Target size (AAA, met anyway)                 | Buttons are at least 44 px high                                                                                                                           |
-| 3.2.2 On input                                      | Nothing changes context until the person presses the submit button                                                                                        |
-| 3.3.1 and 3.3.3 Error identification and suggestion | Validation errors name the field in plain words and say what is wrong                                                                                     |
-| 3.3.2 Labels or instructions                        | Every input has a visible `<label>`; hints are linked with `aria-describedby`                                                                             |
-| 4.1.2 Name, role, value                             | Native controls; the device-location button text changes while it works                                                                                   |
-| 4.1.3 Status messages                               | One `role="alert"` region for errors; polite live regions for results, location status and chat answers                                                   |
+| Criterion                                           | How it is met                                                                                                                                                                                                                                      |
+| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.1.1 Non-text content                              | The page has no images; the risk meter and tables are text-equivalent                                                                                                                                                                              |
+| 1.3.1 Info and relationships                        | Landmarks (`header`, `main`, labelled `section`s), one `h1`, ordered headings, `fieldset` and `legend` for grouped inputs, table `caption` and `th scope`                                                                                          |
+| 1.3.5 Identify input purpose                        | The city field uses `autocomplete="address-level2"`                                                                                                                                                                                                |
+| 1.4.1 Use of colour                                 | AQI level, risk level and factor kinds (Published figure or Assumption) are always written as text                                                                                                                                                 |
+| 1.4.3 Contrast (minimum)                            | Measured below; all text pairs are at least 6.85:1                                                                                                                                                                                                 |
+| 1.4.11 Non-text contrast                            | Level indicators and focus colour measured at 4.77:1 or higher                                                                                                                                                                                     |
+| 1.4.4 and 1.4.10 Resize and reflow                  | Relative units and a single-column layout that works at phone width                                                                                                                                                                                |
+| 2.1.1 Keyboard                                      | Every control is a native element; the 24-hour table and the workings are native `<details>`                                                                                                                                                       |
+| 2.4.1 Bypass blocks                                 | "Skip to main content" link                                                                                                                                                                                                                        |
+| 2.4.3 Focus order and 2.4.7 Focus visible           | Natural DOM order; a 3:1 focus ring; focus moves to the results region after submit                                                                                                                                                                |
+| 2.5.5 Target size (AAA, met anyway)                 | Buttons are at least 44 px high                                                                                                                                                                                                                    |
+| 3.2.2 On input                                      | Nothing changes context until the person presses the submit button                                                                                                                                                                                 |
+| 3.3.1 and 3.3.3 Error identification and suggestion | Each invalid field gets `aria-invalid`, a visible message linked to it with `aria-describedby` (together with its hint) and a heavier border; a summary in the alert region names every field that needs fixing; fixing a field clears its message |
+| 3.3.2 Labels or instructions                        | Every input has a visible `<label>`; hints are linked with `aria-describedby`                                                                                                                                                                      |
+| 4.1.2 Name, role, value                             | Native controls; the device-location button text changes while it works                                                                                                                                                                            |
+| 2.4.2 Page titled                                   | The tab title names the place once a plan is shown (`Air today in Delhi: Smog Shield`)                                                                                                                                                             |
+| 4.1.3 Status messages                               | One `role="alert"` region for errors; polite live regions for results, location status and chat answers                                                                                                                                            |
 
 ## Measured contrast
 
@@ -45,6 +46,15 @@ Computed by `scripts/check-contrast.mjs`, which fails the build below the minimu
 | Error text on card / on page                             | 8.15 / 7.64            | 8.20 / 9.10            |
 | AQI level indicators on card (green, amber, red, purple) | 5.02, 4.77, 6.54, 9.94 | 8.44, 7.99, 7.24, 7.89 |
 | Focus ring on card / on page                             | 5.13 / 4.81            | 7.91 / 8.78            |
+
+## Additional support
+
+- The `main` landmark is a focus target, so the skip link works in every browser.
+- `aria-busy` is set on the results region while a plan loads.
+- A `contentinfo` footer carries the medical disclaimer and data sources on every screen.
+- A `<noscript>` message explains that JavaScript is needed.
+- `forced-colors` (Windows high contrast) keeps buttons, badges, details and meters outlined; `prefers-contrast: more` adds solid borders and underlined links.
+- Print styles hide controls and show every detail panel's content.
 
 ## Design decisions
 

@@ -44,6 +44,11 @@ describe('security and platform headers', () => {
     expect(res.headers['content-security-policy']).toContain("frame-ancestors 'none'");
     expect(res.headers['permissions-policy']).toContain('geolocation=(self)');
     expect(res.headers['permissions-policy']).toContain('camera=()');
+    expect(res.headers['referrer-policy']).toBe('no-referrer');
+    expect(res.headers['strict-transport-security']).toContain('max-age=63072000');
+    expect(res.headers['strict-transport-security']).toContain('preload');
+    expect(res.headers['content-security-policy']).toContain("worker-src 'none'");
+    expect(res.headers['cross-origin-opener-policy']).toBe('same-origin');
   });
 
   it('marks API answers as not cacheable', async () => {

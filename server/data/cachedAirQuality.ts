@@ -1,6 +1,9 @@
+/** Short-lived cache in front of any air-quality provider. */
+
 import type { AirQuality } from '../../shared/schemas';
 import type { AirQualityProvider, LocationQuery } from './airQuality';
 
+/** How long readings are kept, how many, and a clock for tests. */
 export interface CacheOptions {
   /** How long a reading is reused, in milliseconds. */
   ttlMs?: number;
