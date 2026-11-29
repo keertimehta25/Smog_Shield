@@ -19,7 +19,7 @@ export function AirCard({ result }: { result: PlanResponse }) {
       <label htmlFor="risk">
         {who} exposure risk: {risk.label} ({risk.score}/100)
       </label>
-      <progress id="risk" max={100} value={risk.score} />
+      <progress id="risk" max={100} value={risk.score} aria-valuetext={`${risk.score} out of 100, ${risk.label}`} />
       <p className="hint">
         Data source: {air.source === 'open-meteo' ? 'Open-Meteo live air quality' : 'the AQI you entered'}. Advice written by{' '}
         {result.aiSource === 'gemini' ? 'Google Gemini' : 'our built-in rule-based advisor'}.

@@ -111,6 +111,10 @@ export function App() {
           {error && <p className="error">{error}</p>}
         </div>
 
+        <p role="status" className="sr-only">
+          {loading ? 'Checking the air and writing your plan…' : result ? `Your plan for ${result.air.city} is ready.` : ''}
+        </p>
+
         <div aria-live="polite" aria-busy={loading} ref={resultsRef} tabIndex={-1} className="results">
           {result && <Results result={result} ask={ask} onError={setError} />}
         </div>

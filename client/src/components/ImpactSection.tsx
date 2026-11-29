@@ -15,7 +15,7 @@ function Maths({ impact }: { impact: Impact }) {
       <p>
         <strong>Calculation:</strong> <code>{impact.formula}</code>
       </p>
-      <ul className="factors">
+      <ul className="factors" aria-label={`Factors behind ${impact.title}`}>
         {impact.factors.map((factor) => (
           <li key={factor.id}>
             <span className={`badge ${factor.kind}`}>{KIND_LABEL[factor.kind]}</span> {factor.label}: {factor.value} {factor.unit}.{' '}

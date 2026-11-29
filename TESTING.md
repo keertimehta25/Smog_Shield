@@ -6,7 +6,7 @@
 
 ```text
  Test Files  19 passed (19)
-      Tests  298 passed (298)
+      Tests  308 passed (308)
 
 Statements   : 100%
 Branches     : 100%

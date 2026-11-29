@@ -38,6 +38,11 @@ describe('parseModels', () => {
 });
 
 describe('createAdvisor', () => {
+  it('accepts an hourly call budget and ignores an invalid one', () => {
+    expect(createAdvisor({ GEMINI_API_KEY: 'k', AI_HOURLY_CALL_BUDGET: '50' }).name).toBe('gemini');
+    expect(createAdvisor({ GEMINI_API_KEY: 'k', AI_HOURLY_CALL_BUDGET: 'x' }).name).toBe('gemini');
+  });
+
   it('uses the rule-based advisor without a key, or with a blank one', () => {
     expect(createAdvisor({}).name).toBe('rules');
     expect(createAdvisor({ GEMINI_API_KEY: '   ' }).name).toBe('rules');

@@ -16,6 +16,7 @@ export default defineConfig({
         'server/index.ts',
         'server/e2e.ts',
         'server/ai/aiService.ts',
+        'server/deps.ts',
         'shared/impact/types.ts',
         'client/src/main.tsx',
         'client/src/components/formProps.ts',

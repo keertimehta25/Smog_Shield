@@ -19,6 +19,8 @@ services:
         value: '20000'
       - key: AI_TOTAL_BUDGET_MS
         value: '45000'
+      - key: AI_HOURLY_CALL_BUDGET
+        value: '300'
       # Paste your key in the Render dashboard when prompted. It is never stored in this file.
       - key: GEMINI_API_KEY
         sync: false

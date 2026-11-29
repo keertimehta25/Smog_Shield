@@ -15,7 +15,7 @@ export function ForecastSection({ result }: { result: PlanResponse }) {
       <p>{plan.timingAdvice}</p>
       {forecast && (
         <>
-          <ul className="hours-summary">
+          <ul className="hours-summary" aria-label="Cleanest and worst hours today">
             <li>
               <strong>Cleanest hour:</strong> {describeHour(forecast.cleanest)}
             </li>

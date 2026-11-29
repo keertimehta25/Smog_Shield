@@ -37,6 +37,22 @@ describe('household flow', () => {
     expect(await audit()).toEqual([]);
   });
 
+  it('announces progress, offers a jump menu whose links all reach a heading, and describes the meter in words', async () => {
+    const user = userEvent.setup();
+    vi.mocked(api.fetchPlan).mockResolvedValue(await planResponse());
+    render(<App />);
+    expect(screen.getByRole('status').textContent).toBe('');
+    await user.click(screen.getByRole('button', { name: 'Get my smog plan' }));
+    await screen.findByRole('heading', { name: /Air today in Delhi/ });
+    expect(screen.getByRole('status').textContent).toBe('Your plan for Delhi is ready.');
+    const links = within(screen.getByRole('navigation', { name: 'Jump to a result section' })).getAllByRole('link');
+    expect(links.length).toBe(7);
+    for (const link of links) expect(document.getElementById(link.getAttribute('href')!.slice(1))).not.toBeNull();
+    expect(screen.getByRole('progressbar').getAttribute('aria-valuetext')).toMatch(/out of 100/);
+    expect(screen.getByRole('list', { name: 'Cleanest and worst hours today' })).toBeTruthy();
+    expect(screen.getByRole('list', { name: 'Daily routine steps' })).toBeTruthy();
+  });
+
   it('handles a response without a forecast or CO2 savings', async () => {
     const user = userEvent.setup();
     const base = await planResponse(undefined, false);

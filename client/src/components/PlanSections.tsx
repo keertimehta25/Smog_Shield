@@ -8,7 +8,7 @@ export function PlanSections({ plan }: { plan: Plan }) {
   return (
     <>
       <Section title="Your daily low-emission routine">
-        <ul className="items">
+        <ul className="items" aria-label="Daily routine steps">
           {plan.routines.map((r) => (
             <li key={r.title}>
               <h3>
@@ -22,7 +22,7 @@ export function PlanSections({ plan }: { plan: Plan }) {
       </Section>
 
       <Section title="Indoor air quality hacks">
-        <ul className="items">
+        <ul className="items" aria-label="Indoor air actions">
           {plan.indoorHacks.map((h) => (
             <li key={h.title}>
               <h3>
@@ -36,7 +36,7 @@ export function PlanSections({ plan }: { plan: Plan }) {
       </Section>
 
       <Section title="Sustainable alternatives">
-        <ul className="items">
+        <ul className="items" aria-label="Sustainable alternatives list">
           {plan.sustainableAlternatives.map((a) => (
             <li key={a.title}>
               <h3>{a.title}</h3>

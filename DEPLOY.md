@@ -60,14 +60,15 @@ If a model is retired the app automatically tries the next one in its chain. To 
 
 ## Environment variables
 
-| Name                     | Required                               | Purpose                                                               |
-| ------------------------ | -------------------------------------- | --------------------------------------------------------------------- |
-| `GEMINI_API_KEY`         | No (strongly recommended)              | Enables Gemini. Without it the built-in advisor is used.              |
-| `GEMINI_MODEL`           | No                                     | Model name, default `gemini-3.6-flash`                                |
-| `GEMINI_FALLBACK_MODELS` | No                                     | Comma-separated backup models tried in order, default: built-in chain |
-| `AI_TIMEOUT_MS`          | No                                     | Timeout for one model call, default 20000                             |
-| `AI_TOTAL_BUDGET_MS`     | No                                     | Total time across all model attempts, default 45000                   |
-| `NODE_ENV`               | Set to `production`                    | Turns on proxy trust for correct per-visitor rate limiting            |
-| `PORT`                   | Set by the host                        | Port to listen on                                                     |
-| `CORS_ORIGINS`           | Only if the client is hosted elsewhere | Comma-separated allowed origins                                       |
-| `TRUST_PROXY`            | No                                     | Number of proxies in front of the app; overrides the default          |
+| Name                     | Required                               | Purpose                                                                      |
+| ------------------------ | -------------------------------------- | ---------------------------------------------------------------------------- |
+| `GEMINI_API_KEY`         | No (strongly recommended)              | Enables Gemini. Without it the built-in advisor is used.                     |
+| `GEMINI_MODEL`           | No                                     | Model name, default `gemini-3.6-flash`                                       |
+| `GEMINI_FALLBACK_MODELS` | No                                     | Comma-separated backup models tried in order, default: built-in chain        |
+| `AI_TIMEOUT_MS`          | No                                     | Timeout for one model call, default 20000                                    |
+| `AI_TOTAL_BUDGET_MS`     | No                                     | Total time across all model attempts, default 45000                          |
+| `AI_HOURLY_CALL_BUDGET`  | No                                     | Model calls allowed per hour before the offline advisor answers, default 300 |
+| `NODE_ENV`               | Set to `production`                    | Turns on proxy trust for correct per-visitor rate limiting                   |
+| `PORT`                   | Set by the host                        | Port to listen on                                                            |
+| `CORS_ORIGINS`           | Only if the client is hosted elsewhere | Comma-separated allowed origins                                              |
+| `TRUST_PROXY`            | No                                     | Number of proxies in front of the app; overrides the default                 |

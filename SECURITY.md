@@ -53,6 +53,21 @@ No cookies, no analytics, no database, no stored profiles. The device-location b
 
 `npm audit --omit=dev` (what is shipped) reports 0 vulnerabilities. A full `npm audit` also lists advisories in the test tooling chain (Vitest 2 and its Vite, esbuild and tinypool dependencies). They are development-only, are not installed by the production Docker image (`npm ci --omit=dev`) and never run on a visitor's request. Clearing them needs a major upgrade of Vitest and Vite, which is planned work rather than something to rush before a release.
 
+## Sensitive operations
+
+The only operations that cost money or reach an outside service are the two AI endpoints, `POST /api/plan` and `POST /api/chat`. They are protected in layers:
+
+| Layer                                             | Where                                                                   | What it stops                                                                                   |
+| ------------------------------------------------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Same-origin check                                 | `server/middleware/sameOrigin.ts`                                       | Another website using a visitor's browser to spend this app's AI quota (403)                    |
+| JSON-only, 10 KB body                             | `securityHeaders.ts`, `hardening.ts`                                    | Oversized or odd content types (415, 413)                                                       |
+| Schema validation (Zod)                           | `shared/schemas.ts`, `validate.ts`                                      | Malformed or hostile input before any work is done                                              |
+| Per-IP limit, whole API and a stricter one for AI | `rateLimit.ts`, `app.ts`                                                | One address flooding the service (429)                                                          |
+| Hourly model-call budget                          | `server/ai/budgetedAiService.ts` (`AI_HOURLY_CALL_BUDGET`, default 300) | A distributed flood running up the bill; over budget, the offline advisor answers               |
+| Response cache                                    | `cachedAiService.ts`                                                    | Repeated identical requests reaching the model (cache hits spend no budget)                     |
+| Number firewall                                   | `numberFirewall.ts`                                                     | Model output containing numbers the engine did not compute                                      |
+| Request ID                                        | `requestId.ts`                                                          | Matching a visitor's report to a server log line (`X-Request-Id`, always generated server-side) |
+
 ## 7. Reporting
 
 Report vulnerabilities privately to the repository owner through GitHub's "Report a vulnerability" feature or the contact in `security.txt`. Any key that has ever been pasted into a chat, log or commit must be rotated.

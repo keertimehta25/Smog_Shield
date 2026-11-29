@@ -3,8 +3,9 @@
 import { GeminiClient, GeminiService } from './ai/geminiService';
 import type { AiService } from './ai/aiService';
 import { RuleBasedService } from './ai/ruleBasedService';
-import type { AppDeps } from './app';
+import type { AppDeps } from './deps';
 import { OpenMeteoProvider } from './data/airQuality';
+import { BudgetedAiService } from './ai/budgetedAiService';
 import { CachedAiService } from './ai/cachedAiService';
 import { CachedAirQualityProvider } from './data/cachedAirQuality';
 
@@ -15,7 +16,9 @@ export const DEFAULT_MODELS = ['gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-f
 /** Per model attempt. */
 export const DEFAULT_TIMEOUT_MS = 20_000;
 /** Across all model attempts for one request. */
-export const DEFAULT_BUDGET_MS = 45_000;
+export /** Model calls allowed per hour before the offline advisor takes over. */
+const DEFAULT_HOURLY_CALLS = 300;
+const DEFAULT_BUDGET_MS = 45_000;
 
 /** The port and dependencies produced by {@link loadConfig}. */
 export interface ServerConfig {
@@ -56,7 +59,8 @@ export function createAdvisor(env: NodeJS.ProcessEnv): AiService {
     models: parseModels(env),
     budgetMs: positiveNumber(env.AI_TOTAL_BUDGET_MS, DEFAULT_BUDGET_MS),
   });
-  return new CachedAiService(gemini);
+  // Cache outside, budget inside: repeated requests are free, and only real model calls spend the allowance.
+  return new CachedAiService(new BudgetedAiService(gemini, { maxCalls: positiveNumber(env.AI_HOURLY_CALL_BUDGET, DEFAULT_HOURLY_CALLS) }));
 }
 
 /**

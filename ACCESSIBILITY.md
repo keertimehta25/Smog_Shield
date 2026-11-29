@@ -66,3 +66,10 @@ Computed by `scripts/check-contrast.mjs`, which fails the build below the minimu
 ## Limits of this evidence
 
 Automated tools find only part of the real problems. No test here replaces a manual pass with a screen reader (NVDA, VoiceOver or TalkBack), zoom to 400% on a phone, or testing with disabled users. The success-criteria table lists how each criterion is addressed in the design; it is not an independent audit or a conformance certificate.
+
+## Navigation and announcements (added)
+
+- A "Jump to a result section" `<nav>` lists every result section, so keyboard and screen-reader users can skip straight to one; a test checks every link reaches a real heading.
+- A polite `role="status"` message says "Checking the air and writing your plan…" and then "Your plan for <city> is ready."
+- The exposure meter has `aria-valuetext` ("62 out of 100, High") as well as a visible label.
+- Lists carry accessible names (hours summary, daily routine, indoor actions, alternatives, factors behind each number).

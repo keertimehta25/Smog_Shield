@@ -120,3 +120,53 @@ describe('non-Error failures are handled safely', () => {
     expect(errorSpy).toHaveBeenCalledWith('[server] unhandled error:', 'weird');
   });
 });
+
+describe('same-origin guard on POST', () => {
+  const app = () =>
+    createApp({ ai: new RuleBasedService(), air, corsOrigins: ['https://allowed.example'], rateLimitMax: 1000, staticDir: '/nonexistent' });
+  const body = { audience: 'household', city: 'Delhi' };
+
+  it('refuses a POST from another website and one with an unreadable Origin', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    expect((await request(app()).post('/api/plan').set('Origin', 'https://evil.example').send(body)).status).toBe(403);
+    expect((await request(app()).post('/api/plan').set('Origin', 'null').send(body)).status).toBe(403);
+    expect((await request(app()).post('/api/chat').set('Sec-Fetch-Site', 'cross-site').send(body)).status).toBe(403);
+  });
+
+  it("allows the allowed origin, this server's own origin, and requests that carry no Origin", async () => {
+    const a = app();
+    const ok = async (set: Record<string, string>) => (await request(a).post('/api/plan').set(set).send({})).status;
+    expect(await ok({ Origin: 'https://allowed.example' })).toBe(400);
+    expect(await ok({ Origin: 'http://127.0.0.1', Host: '127.0.0.1' })).toBe(400);
+    expect(await ok({})).toBe(400);
+    expect(await ok({ 'Sec-Fetch-Site': 'same-origin' })).toBe(400);
+  });
+
+  it('lets GET requests through without an origin check', async () => {
+    expect((await request(app()).get('/api/health').set('Origin', 'https://evil.example')).status).toBe(200);
+  });
+});
+
+describe('request id and AI rate limit', () => {
+  it('gives each response its own X-Request-Id', async () => {
+    const a = createApp({ ai: new RuleBasedService(), air, corsOrigins: [], staticDir: '/nonexistent' });
+    const one = await request(a).get('/api/health');
+    const two = await request(a).get('/api/health');
+    expect(one.headers['x-request-id']).toMatch(/^[0-9a-f-]{36}$/);
+    expect(one.headers['x-request-id']).not.toBe(two.headers['x-request-id']);
+  });
+
+  it('limits the AI endpoints more tightly than the rest of the API', async () => {
+    const a = createApp({
+      ai: new RuleBasedService(),
+      air,
+      corsOrigins: [],
+      rateLimitMax: 1000,
+      aiRateLimitMax: 1,
+      staticDir: '/nonexistent',
+    });
+    expect((await request(a).post('/api/plan').send({})).status).toBe(400);
+    expect((await request(a).post('/api/plan').send({})).status).toBe(429);
+    expect((await request(a).get('/api/health')).status).toBe(200);
+  });
+});
